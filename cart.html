@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | Aesthetic Shop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="auth.css">
+    <style>
+        /* Specific Styles for the Cart Table */
+        #cart table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            table-layout: fixed; 
+            white-space: nowrap;
+        }
+
+        #cart table img { 
+            width: 70px; 
+            border-radius: 5px; 
+        }
+
+        #cart table td { 
+            padding: 15px; 
+            text-align: center; 
+            border-bottom: 1px solid #eee; 
+        }
+
+        #cart thead { 
+            background-color: #f8f8f8; 
+            font-weight: 700; 
+        }
+
+        /* Cart Bottom Section for Totals */
+        .subtotal { 
+            width: 100%; 
+            max-width: 450px; 
+            margin: 30px 0 0 auto; 
+            border: 1px solid #eee; 
+            padding: 30px; 
+            border-radius: 10px;
+        }
+
+        .subtotal table { 
+            border-collapse: collapse; 
+            width: 100%; 
+            margin-bottom: 20px; 
+        }
+
+        .subtotal table td { 
+            width: 50%; 
+            border: 1px solid #eee; 
+            padding: 12px; 
+        }
+
+        .checkout-btn { 
+            background: #ff6f61; 
+            color: #fff; 
+            padding: 14px; 
+            border: none; 
+            width: 100%; 
+            cursor: pointer; 
+            font-weight: 600; 
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background-color: #e65a50;
+        }
+
+        .empty-msg {
+            padding: 40px;
+            text-align: center;
+            font-size: 18px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <section id="header">
+        <a href="index.html"><img src="Project.png" class="logo" alt="Logo" height="80px"></a>
+        <ul id="navbar">
+            <li><a href="index.html">Home</a></li>
+            <li><a class="active" href="cart.html"><i class="fa-solid fa-bag-shopping"></i></a></li>
+        </ul>
+    </section>
+
+    <section id="cart" class="section-p1">
+        <table width="100%">
+            <thead>
+                <tr>
+                    <td>Remove</td>
+                    <td>Image</td>
+                    <td>Product</td>
+                    <td>Price</td>
+                    <td>Quantity</td>
+                    <td>Total</td>
+                </tr>
+            </thead>
+            <tbody id="cart-content">
+                </tbody>
+        </table>
+
+        <div class="subtotal">
+            <h3>Cart Total</h3>
+            <table width="100%">
+                <tr>
+                    <td>Cart Subtotal</td>
+                    <td id="subtotal-val">Rs 0</td>
+                </tr>
+                <tr>
+                    <td>Shipping</td>
+                    <td>Free</td>
+                </tr>
+                <tr>
+                    <td><strong>Total</strong></td>
+                    <td><strong id="total-val">Rs 0</strong></td>
+                </tr>
+            </table>
+            <button class="checkout-btn">Proceed to Checkout</button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * Function to load items from browser memory and display them
+         */
+        function loadCart() {
+            // 1. Retrieve data from LocalStorage (The Messenger)
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cart-content');
+            let grandTotal = 0;
+
+            // 2. Clear existing content
+            container.innerHTML = "";
+
+            // 3. Check if cart is empty
+            if (cart.length === 0) {
+                container.innerHTML = "<tr><td colspan='6' class='empty-msg'>Your aesthetic cart is currently empty.</td></tr>";
+            } else {
+                // 4. Loop through the cart array and build table rows
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    grandTotal += itemTotal;
+
+                    container.innerHTML += `
+                        <tr>
+                            <td><i class="fa-solid fa-trash" onclick="removeItem(${index})" style="cursor:pointer; color:#ff6f61;"></i></td>
+                            <td><img src="${item.image}" alt="${item.name}"></td>
+                            <td>${item.name}</td>
+                            <td>Rs ${item.price}</td>
+                            <td>${item.quantity}</td>
+                            <td>Rs ${itemTotal}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // 5. Update the Total Display
+            document.getElementById('subtotal-val').innerText = "Rs " + grandTotal;
+            document.getElementById('total-val').innerText = "Rs " + grandTotal;
+        }
+
+        /**
+         * Function to remove a specific item from the cart
+         */
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart'));
+            
+            // Remove the item at the specific index
+            cart.splice(index, 1);
+            
+            // Save the updated list back to memory
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Refresh the table display
+            loadCart();
+        }
+
+        // Initialize the cart display when the page opens
+        window.onload = loadCart;
+    </script>
+</body>
+</html>
